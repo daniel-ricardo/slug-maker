@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Título no Connectere
 // @namespace    connectere
-// @version      1.1
+// @version      1.2
 // @description  Coloca título nas páginas do Connectere
 // @author       You
 // @match        *://*.connectere.agr.br/*
@@ -19,10 +19,44 @@
         // Verifica se existe algum segmento no caminho
         if (segmentos.length === 0) return;
 
-        // Remove caracteres não alfabéticos do primeiro segmento
-        segmentos[0] = segmentos[0].replace(/[^A-Za-z]/g, ' ');
+        // Remove caracteres não alfabéticos do primeiro segmento, preservando acentuação e cedilha
+        segmentos[0] = segmentos[0].replace(/[^\p{L}]/gu, ' ');
 
-        let titulo = segmentos.join(' - ');
+        let titulo = '';
+        // Título definido pela página
+        // Páginas comuns recebem título especificado
+        switch (segmentos[0]){
+
+            case 'comercial':
+                titulo = 'NFEs';
+                switch (segmentos[1]){
+                    case 'nfe_pendentes':
+                        titulo += ' 1 - Manifestação';
+                        break;
+                    case 'nfes':
+                        if (url.searchParams.has('tab')){ // página de nfses e ctes
+                            titulo = url.searchParams.get('tab');
+                        }else{
+                            titulo += ' 2 - Confirmação';
+                        }
+                        break;
+                    default:
+                        titulo += segmentos.join(' - ');
+                        break;
+                }; // fim do switch de comercial/'segmentos[1]'
+                break;
+
+            case 'notas fiscais':
+                titulo = 'NFEs 3 - Lançadas';
+                if (segmentos.length > 1){
+                    titulo = segmentos.join(' - ');
+                }
+                break;
+
+            default: // Se não for uma página comumente utilizada, utiliza o caminho
+                titulo = segmentos.join(' - ');
+                break;
+        };
 
         // Se estiver paginando, acrescenta o número da página
         if (url.searchParams.has('page')) {
