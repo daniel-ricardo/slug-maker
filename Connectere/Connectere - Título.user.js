@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Título no Connectere
 // @namespace    connectere
-// @version      1.2
+// @version      1.2.1
 // @description  Coloca título nas páginas do Connectere
 // @author       You
 // @match        *://*.connectere.agr.br/*
@@ -34,11 +34,15 @@
                         titulo += ' 1 - Manifestação';
                         break;
                     case 'nfes':
-                        if (url.searchParams.has('tab')){ // página de nfses e ctes
-                            titulo = url.searchParams.get('tab');
-                        }else{
-                            titulo += ' 2 - Confirmação';
+                        if (url.searchParams.has('tab')){
+                            // página de nfses e ctes
+                            if(url.searchParams.get('tab') !== 'empresa'){
+                                // página 2 de nfes principais tem tab=empresa e deve ser ignorada
+                                titulo = url.searchParams.get('tab');
+                                break;
+                            }
                         }
+                        titulo += ' 2 - Confirmação';
                         break;
                     default:
                         titulo += segmentos.join(' - ');
@@ -58,9 +62,15 @@
                 break;
         };
 
+        // Se estiver pesquisando
+        if (url.searchParams.has('utf8')) {
+            titulo += ' - pesquisa';
+        }
+
+
         // Se estiver paginando, acrescenta o número da página
         if (url.searchParams.has('page')) {
-            titulo += ' - pagina ' + url.searchParams.get('page');
+            titulo += ' - pg ' + url.searchParams.get('page');
         }
 
         // Capitaliza a primeira letra
